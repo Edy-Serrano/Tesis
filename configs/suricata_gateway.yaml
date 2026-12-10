@@ -1,0 +1,34 @@
+# Fragmento de configuración optimizada para Raspberry Pi 5 (SoC BCM2712 — 4 núcleos)
+# Ruta en el Gateway: /usr/local/etc/suricata/suricata.yaml
+
+runmode: workers
+
+mpm-algo: hs
+spm-algo: hs
+
+threading:
+  set-cpu-affinity: yes
+  cpu-affinity:
+    - management-cpu-set:
+        cpu: [ 0 ]
+    - receive-cpu-set:
+        cpu: [ 0 ]
+    - worker-cpu-set:
+        cpu: [ "0-3" ]
+        mode: "exclusive"
+
+outputs:
+  - eve-log:
+      enabled: yes
+      filetype: regular
+      filename: /var/log/suricata/eve.json
+      types:
+        - alert:
+            tagged-packets: yes
+        - flow
+        - http:
+            extended: yes
+        - tls:
+            extended: yes
+            ja3: yes
+        - dns

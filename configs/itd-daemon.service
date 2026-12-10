@@ -1,0 +1,15 @@
+[Unit]
+Description=Gateway Zero Trust - Modulo ITD (Capa 3 ONNX Runtime)
+After=network-online.target suricata.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/gateway-zero-trust
+ExecStart=/usr/bin/python3 /opt/gateway-zero-trust/itd_daemon/itd_daemon.py --eve /var/log/suricata/eve.json
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

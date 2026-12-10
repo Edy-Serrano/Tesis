@@ -27,6 +27,14 @@ Tesis/
 │   ├── 02_preprocess_and_select.py      # Limpieza, escalado robusto, One-Hot y selección Top-18
 │   ├── 03_train_and_evaluate.py         # 5-Fold CV, calibración tau*, comparativa y evaluación Test 20%
 │   └── 04_export_and_benchmark_onnx.py  # Conversión a ONNX (skl2onnx), paridad y benchmark de latencia
+├── itd_daemon/
+│   ├── itd_daemon.py                    # Daemon Capa 3 (lector eve.json + ONNX Runtime + iptables)
+│   ├── generate_eve_sample.py           # Generador de eve_sample.json para pruebas en PC
+│   └── eve_sample.json                  # Muestra Suricata EVE JSON (1 alerta L2 + 7 benignos + 8 ataques)
+├── configs/
+│   ├── suricata_gateway.yaml            # Configuración Suricata (workers, cpu-affinity 0-3, eve-log)
+│   ├── setup_gateway_iptables.sh        # Script NAT + redirección transparente 80/443 -> 8080
+│   └── itd-daemon.service               # Unidad systemd para despliegue continuo en Raspberry Pi 5
 ├── models/
 │   ├── itd_random_forest.joblib         # Modelo Random Forest entrenado (Scikit-Learn)
 │   ├── itd_random_forest.onnx           # Grafo optimizado para inferencia en borde (ONNX Runtime)
@@ -48,7 +56,8 @@ Tesis/
 │       ├── 02_training_evaluation.json
 │       ├── 02_model_comparison.csv
 │       ├── 02_attack_category_recall.csv
-│       └── 03_onnx_benchmark.json
+│       ├── 03_onnx_benchmark.json
+│       └── 04_itd_dryrun_alerts.jsonl
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -185,6 +194,44 @@ python ml_pipeline/04_export_and_benchmark_onnx.py
 
 ---
 
-## Próximos Pasos del Pipeline
+## Paso 7: Módulo ITD (Daemon Capa 3) y Validación en Modo `--dry-run`
 
-* **Paso 7:** Implementación del daemon `itd_daemon.py` con lector asíncrono de `eve.json`, inferencia ONNX Runtime y prueba en modo `--dry-run`.
+El demonio `itd_daemon/itd_daemon.py` implementa la integración desacoplada descrita en las Secciones 2.5.3 y 5.5 de la tesis:
+
+1. Lee el flujo JSON de Suricata (`eve.json`) de forma asíncrona (`--follow` en Raspberry Pi 5, o `--once` para validación reproducible).
+2. Registra los `flow_id` que ya activaron firma en Capa 2 (`event_type: "alert"`) y los omite en Capa 3 (lógica híbrida en cascada).
+3. Para flujos sin alerta de firma (`event_type: "flow"`), construye el vector normalizado con `preprocessor.joblib`, ejecuta `session.run()` sobre `itd_random_forest.onnx` y, si $\hat{P}(\text{ataque}) \ge 0.575$, registra la alerta en JSONL y dispara `sudo iptables -I FORWARD -s <IP> -j DROP`.
+
+### Ejecución de prueba en PC (`--dry-run`)
+
+```bash
+# 1. Generar muestra realista de Suricata EVE JSON desde UNSW-NB15
+python itd_daemon/generate_eve_sample.py
+
+# 2. Ejecutar el Módulo ITD en modo simulación (sin modificar iptables)
+python itd_daemon/itd_daemon.py --eve itd_daemon/eve_sample.json --once --dry-run
+```
+
+### Resultado de la Verificación en PC
+
+* **Eventos leídos:** 16 (1 alerta previa de Capa 2 + 7 flujos benignos + 8 ataques de distintas familias).
+* **Flujos omitidos por Capa 2:** 1/1 (confirmando la cascada híbrida).
+* **Flujos evaluados por Capa 3 (ONNX):** 14 → **7/7 benignos** clasificados correctamente como limpios y **7/7 ataques** (`DoS`, `Reconnaissance`, `Backdoor`, `Generic`, `Shellcode`, `Worms`, `Analysis`) detectados con alertas JSONL y comandos `iptables` generados en `results/metrics/04_itd_dryrun_alerts.jsonl`.
+* **Latencia promedio de inferencia ONNX en el daemon:** **0.1808 ms** por flujo.
+
+---
+
+## Despliegue en Raspberry Pi 5 (Fase de Hardware)
+
+```bash
+# 1. Aplicar enrutamiento NAT y redirección transparente (Capa 1)
+sudo bash configs/setup_gateway_iptables.sh
+
+# 2. Copiar configuración de Suricata (Capa 2) y actualizar reglas ET Open
+sudo cp configs/suricata_gateway.yaml /usr/local/etc/suricata/suricata.yaml
+sudo suricata-update
+
+# 3. Instalar y habilitar el servicio del Módulo ITD (Capa 3)
+sudo cp configs/itd-daemon.service /etc/systemd/system/
+sudo systemctl enable --now itd-daemon.service
+```
