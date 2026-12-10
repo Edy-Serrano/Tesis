@@ -1,0 +1,244 @@
+{
+  "selected_features_count": 18,
+  "selected_features": [
+    "sttl",
+    "ct_state_ttl",
+    "dload",
+    "tcprtt",
+    "dttl",
+    "ct_dst_src_ltm",
+    "dmean",
+    "dbytes",
+    "dpkts",
+    "ct_srv_dst",
+    "synack",
+    "sbytes",
+    "ackdat",
+    "smean",
+    "ct_srv_src",
+    "rate",
+    "sload",
+    "state_INT"
+  ],
+  "calibrated_threshold_tau": 0.575,
+  "models": {
+    "Random Forest (Ensamble Propuesto)": {
+      "cv_5fold": {
+        "accuracy": {
+          "mean": 0.9169713325556978,
+          "std": 0.0017910943891606824
+        },
+        "precision": {
+          "mean": 0.9188220881442459,
+          "std": 0.0026825527109752955
+        },
+        "recall": {
+          "mean": 0.904492226611717,
+          "std": 0.0047540004369522005
+        },
+        "f1": {
+          "mean": 0.9115890562793586,
+          "std": 0.002074197620615932
+        },
+        "roc_auc": {
+          "mean": 0.9808546129871829,
+          "std": 0.0006301279623176752
+        }
+      },
+      "cv_elapsed_sec": 17.84,
+      "fit_elapsed_sec": 4.2,
+      "test_20pct": {
+        "accuracy": 0.9173246489907524,
+        "precision": 0.919714776178529,
+        "recall": 0.9042518662771827,
+        "f1_score": 0.9119177768321822,
+        "fpr": 0.07092860475968268,
+        "roc_auc": 0.981126855959251,
+        "confusion_matrix": {
+          "TN": 15928,
+          "FP": 1216,
+          "FN": 1475,
+          "TP": 13930
+        }
+      }
+    },
+    "Decision Tree (Árbol Único)": {
+      "cv_5fold": {
+        "accuracy": {
+          "mean": 0.9108267567336222,
+          "std": 0.00164501893587764
+        },
+        "precision": {
+          "mean": 0.9206819118670865,
+          "std": 0.0032904753921323806
+        },
+        "recall": {
+          "mean": 0.8881334167633227,
+          "std": 0.0071272356640378525
+        },
+        "f1": {
+          "mean": 0.9040852651950864,
+          "std": 0.0022597729744984934
+        },
+        "roc_auc": {
+          "mean": 0.9652085552361391,
+          "std": 0.0011549217795288381
+        }
+      },
+      "cv_elapsed_sec": 4.09,
+      "fit_elapsed_sec": 0.92,
+      "test_20pct": {
+        "accuracy": 0.9136378997818674,
+        "precision": 0.9189620758483034,
+        "recall": 0.8965920155793573,
+        "f1_score": 0.907639231148349,
+        "fpr": 0.07104526364909006,
+        "roc_auc": 0.96943752732832,
+        "confusion_matrix": {
+          "TN": 15926,
+          "FP": 1218,
+          "FN": 1593,
+          "TP": 13812
+        }
+      }
+    },
+    "Logistic Regression (Lineal)": {
+      "cv_5fold": {
+        "accuracy": {
+          "mean": 0.8304633071661561,
+          "std": 0.0018072399768542054
+        },
+        "precision": {
+          "mean": 0.7578844267873837,
+          "std": 0.0024858897760409197
+        },
+        "recall": {
+          "mean": 0.9430686235366071,
+          "std": 0.002241030922837391
+        },
+        "f1": {
+          "mean": 0.8403913791021598,
+          "std": 0.0014699441118171043
+        },
+        "roc_auc": {
+          "mean": 0.911870282149545,
+          "std": 0.0015234780591121195
+        }
+      },
+      "cv_elapsed_sec": 11.58,
+      "fit_elapsed_sec": 5.47,
+      "test_20pct": {
+        "accuracy": 0.8297950781898061,
+        "precision": 0.7571823348454039,
+        "recall": 0.9426809477442388,
+        "f1_score": 0.8398103169095535,
+        "fpr": 0.27164022398506765,
+        "roc_auc": 0.9128031597633836,
+        "confusion_matrix": {
+          "TN": 12487,
+          "FP": 4657,
+          "FN": 883,
+          "TP": 14522
+        }
+      }
+    },
+    "Random Forest (Umbral Calibrado tau*)": {
+      "threshold_tau": 0.575,
+      "calibration_rule": "Max F1 sujeto a FPR <= 4.5% sobre probabilidades out-of-fold (5-Fold CV en Train 80%)",
+      "test_20pct": {
+        "accuracy": 0.9139144059725337,
+        "precision": 0.9471368764634925,
+        "recall": 0.8664719246997729,
+        "f1_score": 0.9050105091870635,
+        "fpr": 0.043455436304246385,
+        "roc_auc": 0.981126855959251,
+        "confusion_matrix": {
+          "TN": 16399,
+          "FP": 745,
+          "FN": 2057,
+          "TP": 13348
+        }
+      }
+    }
+  },
+  "per_category_test_rf": [
+    {
+      "category": "Analysis",
+      "total": 407,
+      "detected": 338,
+      "detection_rate_pct": 83.05,
+      "note": "Sensibilidad (Recall)"
+    },
+    {
+      "category": "Backdoor",
+      "total": 376,
+      "detected": 376,
+      "detection_rate_pct": 100.0,
+      "note": "Sensibilidad (Recall)"
+    },
+    {
+      "category": "DoS",
+      "total": 1100,
+      "detected": 1084,
+      "detection_rate_pct": 98.55,
+      "note": "Sensibilidad (Recall)"
+    },
+    {
+      "category": "Exploits",
+      "total": 5487,
+      "detected": 5337,
+      "detection_rate_pct": 97.27,
+      "note": "Sensibilidad (Recall)"
+    },
+    {
+      "category": "Fuzzers",
+      "total": 4192,
+      "detected": 2405,
+      "detection_rate_pct": 57.37,
+      "note": "Sensibilidad (Recall)"
+    },
+    {
+      "category": "Generic",
+      "total": 1520,
+      "detected": 1514,
+      "detection_rate_pct": 99.61,
+      "note": "Sensibilidad (Recall)"
+    },
+    {
+      "category": "Normal",
+      "total": 17144,
+      "detected": 16399,
+      "detection_rate_pct": 95.65,
+      "note": "Especificidad (TNR)"
+    },
+    {
+      "category": "Reconnaissance",
+      "total": 1998,
+      "detected": 1982,
+      "detection_rate_pct": 99.2,
+      "note": "Sensibilidad (Recall)"
+    },
+    {
+      "category": "Shellcode",
+      "total": 291,
+      "detected": 278,
+      "detection_rate_pct": 95.53,
+      "note": "Sensibilidad (Recall)"
+    },
+    {
+      "category": "Worms",
+      "total": 34,
+      "detected": 34,
+      "detection_rate_pct": 100.0,
+      "note": "Sensibilidad (Recall)"
+    }
+  ],
+  "hypothesis_he3_check": {
+    "threshold_tau_used": 0.575,
+    "target_recall_min": 0.85,
+    "achieved_recall": 0.8665,
+    "target_fpr_max": 0.05,
+    "achieved_fpr": 0.0435,
+    "meets_he3_offline_criteria": true
+  }
+}

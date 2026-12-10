@@ -1,0 +1,11 @@
+category,total,detected,detection_rate_pct,note
+Analysis,407,338,83.05,Sensibilidad (Recall)
+Backdoor,376,376,100.0,Sensibilidad (Recall)
+DoS,1100,1084,98.55,Sensibilidad (Recall)
+Exploits,5487,5337,97.27,Sensibilidad (Recall)
+Fuzzers,4192,2405,57.37,Sensibilidad (Recall)
+Generic,1520,1514,99.61,Sensibilidad (Recall)
+Normal,17144,16399,95.65,Especificidad (TNR)
+Reconnaissance,1998,1982,99.2,Sensibilidad (Recall)
+Shellcode,291,278,95.53,Sensibilidad (Recall)
+Worms,34,34,100.0,Sensibilidad (Recall)

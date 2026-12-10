@@ -24,17 +24,26 @@ El Gateway opera como un **Policy Enforcement Point (PEP)** autónomo alineado a
 Tesis/
 ├── ml_pipeline/
 │   ├── 01_download_dataset.py        # Descarga automatizada de UNSW-NB15 (train + test)
-│   └── 02_preprocess_and_select.py   # Limpieza, escalado robusto, One-Hot y selección Top-18
+│   ├── 02_preprocess_and_select.py   # Limpieza, escalado robusto, One-Hot y selección Top-18
+│   └── 03_train_and_evaluate.py      # 5-Fold CV, calibración tau*, comparativa y evaluación Test 20%
+├── models/
+│   └── itd_random_forest.joblib      # Modelo Random Forest entrenado (100 árboles, max_depth=15)
 ├── data/
 │   ├── raw/                          # CSV originales de UNSW-NB15 (excluidos en .gitignore)
 │   └── processed/                    # Preprocesador serializado y datos limpios
 ├── results/
 │   ├── figures/                      # Gráficas a 300 DPI listas para el documento LaTeX
 │   │   ├── 01_feature_importance.png
-│   │   └── 02_class_distribution.png
+│   │   ├── 02_class_distribution.png
+│   │   ├── 03_confusion_matrix.png
+│   │   ├── 04_roc_curve_comparison.png
+│   │   └── 05_attack_category_recall.png
 │   └── metrics/                      # Reportes JSON/CSV reproducibles
 │       ├── 01_preprocessing_summary.json
-│       └── 01_feature_importances_full.csv
+│       ├── 01_feature_importances_full.csv
+│       ├── 02_training_evaluation.json
+│       ├── 02_model_comparison.csv
+│       └── 02_attack_category_recall.csv
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -92,8 +101,55 @@ python ml_pipeline/02_preprocess_and_select.py
 
 ---
 
+## Paso 5: Entrenamiento, Validación Cruzada y Evaluación del Ensamble
+
+### Ejecución reproducible
+
+```bash
+python ml_pipeline/03_train_and_evaluate.py
+```
+
+### Metodología Aplicada (Sección 5.6.2 de la Tesis)
+
+* **Modelo propuesto:** Ensamble **Random Forest** (`n_estimators=100`, `max_depth=15`), validado mediante **5-Fold Stratified Cross-Validation** sobre el 80 % de entrenamiento (130,196 flujos).
+* **Modelos base de contraste:** Árbol de Decisión único (`max_depth=15`) y Regresión Logística, para evidenciar empíricamente la reducción de varianza y falsos positivos del ensamble (alineado a SPARK-HUNT).
+* **Calibración del umbral operativo ($\tau^*$):** Siguiendo la Ecuación de la Sección 2.5.2 ($\hat{y}_{\text{RF}} = I(\hat{P}(y=1\mid\mathbf{x}) \ge \tau)$), se calibró $\tau^* = 0.575$ utilizando exclusivamente las probabilidades *out-of-fold* de la validación cruzada (sin tocar el 20 % de prueba), maximizando F1 sujeto a $\text{FPR} \le 4.5\%$.
+
+### Resultados Comparativos sobre el Conjunto de Prueba Independiente (20 % — 32,549 flujos)
+
+| Modelo | CV F1 (5-Fold) | Accuracy | Precision | Recall | F1-Score | FPR | ROC-AUC |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Random Forest (Umbral $\tau = 0.50$)** | 0.9116 ± 0.0021 | 91.73 % | 91.97 % | 90.43 % | **91.19 %** | 7.09 % | **0.9811** |
+| **Random Forest (Calibrado $\tau^* = 0.575$)** | 0.9047 ± 0.0021 | 91.39 % | **94.71 %** | **86.65 %** | 90.50 % | **4.35 %** | **0.9811** |
+| Decision Tree (Árbol Único) | 0.9041 ± 0.0023 | 91.36 % | 91.90 % | 89.66 % | 90.76 % | 7.10 % | 0.9694 |
+| Logistic Regression (Lineal) | 0.8404 ± 0.0015 | 82.98 % | 75.72 % | 94.27 % | 83.98 % | 27.16 % | 0.9128 |
+
+> **Verificación preliminar de Hipótesis H.E.3 (validación offline):** Con $\tau^* = 0.575$, el ensamble alcanza un **Recall de 86.65 %** ($\ge 85\%$) manteniendo una **FPR de 4.35 %** ($< 5\%$) y una **Precision de 94.71 %**.
+
+### Tasa de Detección por Familia de Ataque (Random Forest, $\tau^* = 0.575$)
+
+| Categoría | Flujos en Test | Detectados | Tasa (%) | Métrica |
+| :--- | :---: | :---: | :---: | :--- |
+| `Backdoor` | 376 | 376 | **100.00 %** | Sensibilidad (Recall) |
+| `Worms` | 34 | 34 | **100.00 %** | Sensibilidad (Recall) |
+| `Generic` | 1,520 | 1,514 | **99.61 %** | Sensibilidad (Recall) |
+| `Reconnaissance` | 1,998 | 1,982 | **99.20 %** | Sensibilidad (Recall) |
+| `DoS` | 1,100 | 1,084 | **98.55 %** | Sensibilidad (Recall) |
+| `Exploits` | 5,487 | 5,337 | **97.27 %** | Sensibilidad (Recall) |
+| `Shellcode` | 291 | 278 | **95.53 %** | Sensibilidad (Recall) |
+| `Analysis` | 407 | 338 | **83.05 %** | Sensibilidad (Recall) |
+| `Fuzzers` | 4,192 | 2,405 | **57.37 %** | Sensibilidad (Recall) |
+| `Normal` | 17,144 | 16,399 | **95.65 %** | Especificidad (TNR) |
+
+### Gráficas Generadas (Paso 5)
+
+* **Matriz de Confusión:** `results/figures/03_confusion_matrix.png`
+* **Curvas ROC comparativas:** `results/figures/04_roc_curve_comparison.png`
+* **Detección por familia de ataque:** `results/figures/05_attack_category_recall.png`
+
+---
+
 ## Próximos Pasos del Pipeline
 
-* **Paso 5:** Entrenamiento y validación cruzada (5-Fold Stratified CV) del ensamble Random Forest (`n_estimators=100`, `max_depth=15`) + comparativa con clasificadores base + métricas por familia de ataque.
 * **Paso 6:** Exportación a `.onnx` (`skl2onnx`) y verificación de paridad/latencia con `onnxruntime`.
 * **Paso 7:** Implementación del daemon `itd_daemon.py` con lector asíncrono de `eve.json` y modo `--dry-run`.
