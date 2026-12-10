@@ -1,0 +1,126 @@
+{
+  "dataset": "UNSW-NB15 (Training + Testing oficiales)",
+  "raw_rows_total": 257673,
+  "null_values_found": 0,
+  "duplicates_removed": 94928,
+  "clean_rows_total": 162745,
+  "train_rows": 130196,
+  "test_rows": 32549,
+  "split_ratio": "80% entrenamiento / 20% prueba (estratificado por attack_cat)",
+  "candidate_numeric_features": 29,
+  "candidate_categorical_features": [
+    "proto",
+    "service",
+    "state"
+  ],
+  "encoded_features_before_selection": 53,
+  "selected_features_count": 18,
+  "selected_features": [
+    {
+      "rank": 1,
+      "feature": "sttl",
+      "gini_importance": 0.151874
+    },
+    {
+      "rank": 2,
+      "feature": "ct_state_ttl",
+      "gini_importance": 0.085988
+    },
+    {
+      "rank": 3,
+      "feature": "dload",
+      "gini_importance": 0.058048
+    },
+    {
+      "rank": 4,
+      "feature": "tcprtt",
+      "gini_importance": 0.055226
+    },
+    {
+      "rank": 5,
+      "feature": "dttl",
+      "gini_importance": 0.053388
+    },
+    {
+      "rank": 6,
+      "feature": "ct_dst_src_ltm",
+      "gini_importance": 0.053022
+    },
+    {
+      "rank": 7,
+      "feature": "dmean",
+      "gini_importance": 0.050075
+    },
+    {
+      "rank": 8,
+      "feature": "dbytes",
+      "gini_importance": 0.043426
+    },
+    {
+      "rank": 9,
+      "feature": "dpkts",
+      "gini_importance": 0.041979
+    },
+    {
+      "rank": 10,
+      "feature": "ct_srv_dst",
+      "gini_importance": 0.038099
+    },
+    {
+      "rank": 11,
+      "feature": "synack",
+      "gini_importance": 0.034785
+    },
+    {
+      "rank": 12,
+      "feature": "sbytes",
+      "gini_importance": 0.032728
+    },
+    {
+      "rank": 13,
+      "feature": "ackdat",
+      "gini_importance": 0.03068
+    },
+    {
+      "rank": 14,
+      "feature": "smean",
+      "gini_importance": 0.030466
+    },
+    {
+      "rank": 15,
+      "feature": "ct_srv_src",
+      "gini_importance": 0.026529
+    },
+    {
+      "rank": 16,
+      "feature": "rate",
+      "gini_importance": 0.021956
+    },
+    {
+      "rank": 17,
+      "feature": "sload",
+      "gini_importance": 0.021868
+    },
+    {
+      "rank": 18,
+      "feature": "state_INT",
+      "gini_importance": 0.019899
+    }
+  ],
+  "class_distribution_clean": {
+    "Normal (0)": 85722,
+    "Ataque (1)": 77023
+  },
+  "attack_categories_clean": {
+    "Normal": 85722,
+    "Exploits": 27434,
+    "Fuzzers": 20960,
+    "Reconnaissance": 9991,
+    "Generic": 7599,
+    "DoS": 5500,
+    "Analysis": 2032,
+    "Backdoor": 1880,
+    "Shellcode": 1456,
+    "Worms": 171
+  }
+}

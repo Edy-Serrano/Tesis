@@ -1,0 +1,20 @@
+# Entornos virtuales y caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Datasets pesados (descargables/regenerables mediante scripts)
+data/raw/*.csv
+data/raw/*.pcap
+data/processed/*.parquet
+data/processed/*.csv
+data/processed/unsw_nb15_selected.joblib
+
+# Archivos temporales y de sistema
+.DS_Store
+Thumbs.db
+.ipynb_checkpoints/
+*.log
