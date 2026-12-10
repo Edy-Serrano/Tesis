@@ -1,0 +1,51 @@
+{
+  "model_file": "itd_random_forest.onnx",
+  "selected_features": [
+    "sttl",
+    "ct_state_ttl",
+    "dload",
+    "tcprtt",
+    "dttl",
+    "ct_dst_src_ltm",
+    "dmean",
+    "dbytes",
+    "dpkts",
+    "ct_srv_dst",
+    "synack",
+    "sbytes",
+    "ackdat",
+    "smean",
+    "ct_srv_src",
+    "rate",
+    "sload",
+    "state_INT"
+  ],
+  "selected_indices": [
+    6,
+    20,
+    9,
+    12,
+    7,
+    24,
+    16,
+    4,
+    2,
+    27,
+    13,
+    3,
+    14,
+    15,
+    19,
+    5,
+    8,
+    49
+  ],
+  "threshold_tau": 0.575,
+  "input_name": "float_input",
+  "output_names": [
+    "label",
+    "probabilities"
+  ],
+  "onnx_opset": 15,
+  "onnx_size_mb": 10.921
+}

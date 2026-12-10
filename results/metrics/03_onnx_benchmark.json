@@ -1,0 +1,33 @@
+{
+  "environment_note": "Benchmark de línea base de software ejecutado en PC; la validación en ARMv8/BCM2712 se realizará al desplegar en Raspberry Pi 5.",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 165 Stepping 3, GenuineIntel",
+  "onnxruntime_version": "1.32.0",
+  "model_artifacts": {
+    "joblib_size_mb": 5.688,
+    "onnx_size_mb": 10.921,
+    "ort_session_ram_delta_mb": 0.0
+  },
+  "numerical_parity_test_32549_flows": {
+    "max_abs_prob_diff": 7.208855810070247e-07,
+    "classification_agreement_pct": 100.0,
+    "threshold_tau": 0.575
+  },
+  "batch_inference_32549_flows": {
+    "sklearn_sec": 0.085,
+    "onnxruntime_sec": 0.2956,
+    "onnx_throughput_flows_per_sec": 110124.3
+  },
+  "single_flow_latency_ms_1000_runs": {
+    "sklearn_mean_ms": 7.302,
+    "sklearn_p50_ms": 7.121,
+    "sklearn_p95_ms": 8.31,
+    "sklearn_p99_ms": 9.836,
+    "onnx_mean_ms": 0.133,
+    "onnx_p50_ms": 0.1336,
+    "onnx_p95_ms": 0.177,
+    "onnx_p99_ms": 0.2036,
+    "speedup_factor_mean": 54.89,
+    "sub_millisecond_achieved": true
+  }
+}

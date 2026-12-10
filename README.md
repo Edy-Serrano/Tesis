@@ -23,27 +23,32 @@ El Gateway opera como un **Policy Enforcement Point (PEP)** autónomo alineado a
 ```text
 Tesis/
 ├── ml_pipeline/
-│   ├── 01_download_dataset.py        # Descarga automatizada de UNSW-NB15 (train + test)
-│   ├── 02_preprocess_and_select.py   # Limpieza, escalado robusto, One-Hot y selección Top-18
-│   └── 03_train_and_evaluate.py      # 5-Fold CV, calibración tau*, comparativa y evaluación Test 20%
+│   ├── 01_download_dataset.py           # Descarga automatizada de UNSW-NB15 (train + test)
+│   ├── 02_preprocess_and_select.py      # Limpieza, escalado robusto, One-Hot y selección Top-18
+│   ├── 03_train_and_evaluate.py         # 5-Fold CV, calibración tau*, comparativa y evaluación Test 20%
+│   └── 04_export_and_benchmark_onnx.py  # Conversión a ONNX (skl2onnx), paridad y benchmark de latencia
 ├── models/
-│   └── itd_random_forest.joblib      # Modelo Random Forest entrenado (100 árboles, max_depth=15)
+│   ├── itd_random_forest.joblib         # Modelo Random Forest entrenado (Scikit-Learn)
+│   ├── itd_random_forest.onnx           # Grafo optimizado para inferencia en borde (ONNX Runtime)
+│   └── model_metadata.json              # Metadatos del modelo (features, umbral tau*, tensores)
 ├── data/
-│   ├── raw/                          # CSV originales de UNSW-NB15 (excluidos en .gitignore)
-│   └── processed/                    # Preprocesador serializado y datos limpios
+│   ├── raw/                             # CSV originales de UNSW-NB15 (excluidos en .gitignore)
+│   └── processed/                       # Preprocesador serializado y datos limpios
 ├── results/
-│   ├── figures/                      # Gráficas a 300 DPI listas para el documento LaTeX
+│   ├── figures/                         # Gráficas a 300 DPI listas para el documento LaTeX
 │   │   ├── 01_feature_importance.png
 │   │   ├── 02_class_distribution.png
 │   │   ├── 03_confusion_matrix.png
 │   │   ├── 04_roc_curve_comparison.png
-│   │   └── 05_attack_category_recall.png
-│   └── metrics/                      # Reportes JSON/CSV reproducibles
+│   │   ├── 05_attack_category_recall.png
+│   │   └── 06_onnx_benchmark.png
+│   └── metrics/                         # Reportes JSON/CSV reproducibles
 │       ├── 01_preprocessing_summary.json
 │       ├── 01_feature_importances_full.csv
 │       ├── 02_training_evaluation.json
 │       ├── 02_model_comparison.csv
-│       └── 02_attack_category_recall.csv
+│       ├── 02_attack_category_recall.csv
+│       └── 03_onnx_benchmark.json
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -149,7 +154,37 @@ python ml_pipeline/03_train_and_evaluate.py
 
 ---
 
+## Paso 6: Exportación a ONNX y Benchmark de Inferencia (Línea Base de Software)
+
+### Ejecución reproducible
+
+```bash
+python ml_pipeline/04_export_and_benchmark_onnx.py
+```
+
+### Resultados de Conversión y Paridad Numérica
+
+* **Artefacto exportado:** `models/itd_random_forest.onnx` (**10.92 MB**, opset 15, `zipmap=False` para salida directa de tensor `float32`).
+* **Paridad exacta sobre los 32,549 flujos de prueba:**
+  * Diferencia máxima absoluta de probabilidad: `7.21e-07`
+  * Coincidencia exacta de clasificación ($\tau^* = 0.575$): **100.0000 %**
+* **Throughput en lote (ONNX Runtime):** **110,124.3 flujos/segundo**.
+
+### Latencia por Flujo Individual (1,000 inferencias secuenciales — Línea Base PC)
+
+| Motor de Inferencia | Promedio (ms) | Mediana p50 (ms) | Percentil p95 (ms) | Percentil p99 (ms) | Aceleración |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Scikit-Learn (Python) | 7.3020 | 7.1210 | 8.3100 | 9.8360 | 1.0x |
+| **ONNX Runtime (C++ Opt.)** | **0.1330** | **0.1336** | **0.1770** | **0.2036** | **54.9x** |
+
+> *Nota metodológica:* Estas mediciones establecen la línea base de software en PC (verificando inferencia sub-milisegundo y equivalencia numérica total). La validación de latencia y ocupación de CPU sobre arquitectura ARMv8.2-A (SoC BCM2712) se ejecutará al desplegar el artefacto `.onnx` en la Raspberry Pi 5.
+
+### Gráfica Generada (Paso 6)
+
+* **Comparativa de latencia y aceleración ONNX Runtime:** `results/figures/06_onnx_benchmark.png`
+
+---
+
 ## Próximos Pasos del Pipeline
 
-* **Paso 6:** Exportación a `.onnx` (`skl2onnx`) y verificación de paridad/latencia con `onnxruntime`.
-* **Paso 7:** Implementación del daemon `itd_daemon.py` con lector asíncrono de `eve.json` y modo `--dry-run`.
+* **Paso 7:** Implementación del daemon `itd_daemon.py` con lector asíncrono de `eve.json`, inferencia ONNX Runtime y prueba en modo `--dry-run`.
